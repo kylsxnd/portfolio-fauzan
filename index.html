@@ -96,6 +96,70 @@
       @keyframes blinkCursor {
         50% { border-color: transparent; }
       }
+
+      /* === ANIMASI KARAKTER CYBER-BOT === */
+      #cyber-pet {
+        position: fixed;
+        bottom: 4px;
+        left: 0;
+        z-index: 40;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        will-change: transform;
+      }
+      #cyber-pet .pet-sprite {
+        display: block;
+        filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.45));
+        transition: transform 0.15s ease;
+      }
+      #cyber-pet.is-walking .bot-torso {
+        animation: botBounce 0.36s infinite alternate ease-in-out;
+      }
+      #cyber-pet.is-walking .bot-leg-l {
+        transform-origin: 16px 34px;
+        animation: legSwingL 0.36s infinite alternate ease-in-out;
+      }
+      #cyber-pet.is-walking .bot-leg-r {
+        transform-origin: 24px 34px;
+        animation: legSwingR 0.36s infinite alternate ease-in-out;
+      }
+      #cyber-pet .bot-eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: botBlink 4s infinite;
+      }
+      #cyber-pet.is-jumping .pet-sprite {
+        animation: botJump 0.4s ease;
+      }
+      #pet-bubble {
+        position: absolute;
+        bottom: 50px;
+        left: 50%;
+        transform: translateX(-50%) translateY(6px);
+        white-space: nowrap;
+        background: rgba(10, 10, 10, 0.92);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #f3f4f6;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 9999px;
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      #cyber-pet:hover #pet-bubble,
+      #cyber-pet.show-bubble #pet-bubble {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      @keyframes botBounce { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+      @keyframes legSwingL { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+      @keyframes legSwingR { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
+      @keyframes botBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+      @keyframes botJump { 0% { transform: translateY(0); } 45% { transform: translateY(-18px); } 100% { transform: translateY(0); } }
     </style>
   </head>
   <body class="relative w-full">
@@ -390,6 +454,31 @@
             <p>Built with Tailwind CSS.</p>
           </div>
         </footer>
+
+        <!-- Karakter Jalan Mini (Klik -> Mini Game) -->
+        <div id="cyber-pet" class="is-walking" title="Klik buat main Neon Snake!">
+          <div id="pet-bubble">Bosen? Main Neon Snake! 🐍</div>
+          <div id="pet-flip" class="pet-sprite">
+            <svg width="40" height="44" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Bayangan lantai -->
+              <ellipse cx="20" cy="41.5" rx="10" ry="2" fill="#10b981" fill-opacity="0.28" />
+              <!-- Kaki -->
+              <rect class="bot-leg-l" x="14" y="33" width="4" height="7.5" rx="2" fill="#10b981" />
+              <rect class="bot-leg-r" x="22" y="33" width="4" height="7.5" rx="2" fill="#06b6d4" />
+              <!-- Badan & Kepala -->
+              <g class="bot-torso">
+                <line x1="20" y1="6" x2="20" y2="2.5" stroke="#06b6d4" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="20" cy="2" r="2" fill="#06b6d4" />
+                <rect x="9" y="6" width="22" height="16" rx="6" fill="#0d1110" stroke="#10b981" stroke-width="1.8" />
+                <rect x="12" y="10" width="16" height="8" rx="3" fill="#050505" />
+                <circle class="bot-eye" cx="16.5" cy="14" r="1.8" fill="#06b6d4" />
+                <circle class="bot-eye" cx="23.5" cy="14" r="1.8" fill="#06b6d4" />
+                <rect x="12" y="23" width="16" height="11" rx="4" fill="#0d1110" stroke="#06b6d4" stroke-width="1.6" />
+                <circle cx="20" cy="28.5" r="2.2" fill="#10b981" />
+              </g>
+            </svg>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -535,6 +624,87 @@
         const message = e.target.querySelector('textarea').value;
         window.location.href = `mailto:fauzanhariyono280705@gmail.com?subject=Message from ${name}&body=${message}%0A%0AFrom: ${email}`;
       });
+
+      // ===== LOGIKA KARAKTER JALAN (CYBER-BOT) =====
+      (function () {
+        const pet = document.getElementById('cyber-pet');
+        const petFlip = document.getElementById('pet-flip');
+        const bubble = document.getElementById('pet-bubble');
+        if (!pet || !petFlip) return;
+
+        let x = 24;
+        let dir = 1; // 1 = kanan, -1 = kiri
+        const speed = 0.85;
+        let isPaused = false;
+        let isResting = false;
+
+        function updateBubblePosition() {
+          if (!bubble) return;
+          if (x < 95) {
+            bubble.style.left = '0';
+            bubble.style.transform = 'translateX(0)';
+          } else if (x > window.innerWidth - 140) {
+            bubble.style.left = 'auto';
+            bubble.style.right = '0';
+            bubble.style.transform = 'translateX(0)';
+          } else {
+            bubble.style.left = '50%';
+            bubble.style.right = 'auto';
+            bubble.style.transform = 'translateX(-50%)';
+          }
+        }
+
+        function animatePet() {
+          const maxX = Math.max(24, window.innerWidth - 60);
+          if (!isPaused && !isResting) {
+            x += speed * dir;
+            if (x >= maxX) {
+              x = maxX;
+              dir = -1;
+              petFlip.style.transform = 'scaleX(-1)';
+            } else if (x <= 16) {
+              x = 16;
+              dir = 1;
+              petFlip.style.transform = 'scaleX(1)';
+            }
+            pet.style.transform = `translate3d(${x}px, 0, 0)`;
+            updateBubblePosition();
+          }
+          requestAnimationFrame(animatePet);
+        }
+
+        // Berhenti sebentar tiap ~9 detik + munculin balon teks biar pengguna HP juga ngeh
+        setInterval(() => {
+          if (isPaused) return;
+          isResting = true;
+          pet.classList.remove('is-walking');
+          pet.classList.add('show-bubble');
+          setTimeout(() => {
+            isResting = false;
+            pet.classList.remove('show-bubble');
+            if (!isPaused) pet.classList.add('is-walking');
+          }, 2600);
+        }, 9500);
+
+        pet.addEventListener('mouseenter', () => {
+          isPaused = true;
+          pet.classList.remove('is-walking');
+        });
+
+        pet.addEventListener('mouseleave', () => {
+          isPaused = false;
+          if (!isResting) pet.classList.add('is-walking');
+        });
+
+        pet.addEventListener('click', () => {
+          pet.classList.add('is-jumping');
+          setTimeout(() => {
+            window.location.href = 'game.html';
+          }, 320);
+        });
+
+        requestAnimationFrame(animatePet);
+      })();
     </script>
   </body>
 </html>
