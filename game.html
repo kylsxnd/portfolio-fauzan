@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neon Snake – Muhammad Fauzan Hariyono</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: { 
+          extend: { 
+            fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+            colors: { background: '#050505', surface: '#111111', primary: '#10b981', secondary: '#06b6d4' },
+            container: { center: true, padding: '1.5rem', screens: { '2xl': '1200px' } },
+          } 
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #050505;
+        color: #f3f4f6;
+        -webkit-font-smoothing: antialiased;
+        background-image: radial-gradient(circle at 50% 0%, #10b98118 0%, transparent 50%);
+        background-attachment: fixed;
+      }
+      ::-webkit-scrollbar { width: 6px; }
+      ::-webkit-scrollbar-track { background: #050505; }
+      ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+      ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(16px);
+      }
+      canvas {
+        touch-action: none;
+        image-rendering: crisp-edges;
+      }
+    </style>
+  </head>
+  <body class="overflow-x-hidden min-h-screen flex flex-col">
+
+    <!-- Floating Navbar -->
+    <div class="fixed top-4 md:top-6 left-0 w-full z-50 px-4 flex flex-col items-center pointer-events-none">
+      <header class="pointer-events-auto bg-white/5 backdrop-blur-2xl border border-white/10 shadow-2xl rounded-full px-5 py-3 md:px-6 flex items-center justify-between w-full max-w-5xl transition-all duration-300">
+        <a href="index.html" class="font-bold tracking-tight text-base md:text-lg flex items-center gap-3 hover:opacity-80 transition-opacity text-white">
+          <span class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-primary to-secondary text-white flex items-center justify-center text-xs md:text-sm shadow-[0_0_15px_rgba(16,185,129,0.5)]">FH</span>
+          <span>M. Fauzan</span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium">
+          <a href="index.html#services" class="text-gray-400 hover:text-white transition-colors">Services</a>
+          <a href="certificate.html" class="text-gray-400 hover:text-white transition-colors">Course & Certificate</a>
+          <a href="portfolio.html" class="text-gray-400 hover:text-white transition-colors">Portofolio</a>
+          <a href="experience.html" class="text-gray-400 hover:text-white transition-colors">Experience</a>
+          <a href="game.html" class="text-primary font-bold transition-colors">Mini Game</a>
+        </nav>
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <a href="index.html#contact" class="bg-white text-black hover:bg-gray-200 px-4 py-2 md:px-5 md:py-2.5 rounded-full text-xs md:text-sm font-bold shadow-lg transition-all">Let's Talk</a>
+          <button id="mobile-menu-btn" class="lg:hidden p-2 text-gray-400 hover:text-white focus:outline-none rounded-full bg-white/5 border border-white/10 ml-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="mobile-dropdown" class="hidden opacity-0 scale-95 pointer-events-auto w-full max-w-5xl mt-2 bg-[#0a0a0a]/95 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 flex flex-col gap-3 text-center shadow-2xl transition-all duration-300 transform origin-top lg:hidden">
+        <a href="index.html#services" class="py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors">Services</a>
+        <a href="certificate.html" class="py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors">Course & Certificate</a>
+        <a href="portfolio.html" class="py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors">Portofolio</a>
+        <a href="experience.html" class="py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-colors">Experience</a>
+        <a href="game.html" class="py-3 rounded-xl bg-primary/10 text-primary font-bold transition-colors">Mini Game</a>
+      </div>
+    </div>
+
+    <!-- Main Game Section -->
+    <main class="w-full pt-28 md:pt-36 pb-20 flex-1">
+      <div class="container max-w-3xl">
+        <a href="portfolio.html" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-400 hover:text-white transition-colors mb-6 group bg-white/5 border border-white/10 px-5 py-2.5 rounded-full backdrop-blur">
+          <svg class="group-hover:-translate-x-1 transition-transform" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Kembali ke Portofolio
+        </a>
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-primary font-bold tracking-widest text-xs uppercase">Interactive Playground</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mt-1 text-white">Neon Snake</h1>
+            <p class="mt-2 text-gray-400 text-sm">Kumpulkan data node neon sebanyak mungkin tanpa menabrak dinding atau badan sendiri.</p>
+          </div>
+
+          <!-- Mode Speed -->
+          <div class="inline-flex rounded-full p-1 bg-white/5 border border-white/10 self-start sm:self-end">
+            <button data-speed="140" class="speed-btn px-3.5 py-1.5 text-xs font-bold rounded-full text-gray-400 hover:text-white transition-all">Santai</button>
+            <button data-speed="105" class="speed-btn px-3.5 py-1.5 text-xs font-bold rounded-full bg-white text-black shadow transition-all">Normal</button>
+            <button data-speed="72"  class="speed-btn px-3.5 py-1.5 text-xs font-bold rounded-full text-gray-400 hover:text-white transition-all">Ngebut</button>
+          </div>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="glass-card rounded-2xl px-4 py-3 flex flex-col">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Score</span>
+            <span id="score-val" class="text-2xl font-extrabold text-primary mt-0.5">0</span>
+          </div>
+          <div class="glass-card rounded-2xl px-4 py-3 flex flex-col">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">High Score</span>
+            <span id="highscore-val" class="text-2xl font-extrabold text-secondary mt-0.5">0</span>
+          </div>
+          <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between">
+            <div class="flex flex-col">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Status</span>
+              <span id="status-val" class="text-sm font-bold text-white mt-1">Siap</span>
+            </div>
+            <button id="pause-btn" title="Pause / Resume (Space)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-all disabled:opacity-40" disabled>
+              <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Board Container -->
+        <div class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col items-center relative shadow-[0_0_50px_rgba(16,185,129,0.08)]">
+          <div class="relative w-full max-w-[440px] aspect-square rounded-2xl overflow-hidden border border-white/10 bg-[#070a09]">
+            <canvas id="game-canvas" width="440" height="440" class="w-full h-full block"></canvas>
+
+            <!-- Start / Pause / Game Over Overlay -->
+            <div id="game-overlay" class="absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 transition-opacity duration-200">
+              <div id="overlay-badge" class="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-[11px] font-bold uppercase tracking-widest mb-3">
+                Arcade Mode
+              </div>
+              <h2 id="overlay-title" class="text-3xl font-extrabold text-white tracking-tight">NEON SNAKE</h2>
+              <p id="overlay-subtitle" class="text-sm text-gray-400 mt-2 max-w-xs">
+                Gunakan tombol panah / WASD di PC, atau swipe / D-Pad di HP.
+              </p>
+              <button id="start-btn" class="mt-6 px-7 py-3 rounded-full bg-gradient-to-r from-primary to-secondary text-black font-extrabold text-sm shadow-[0_0_25px_rgba(16,185,129,0.45)] hover:scale-105 active:scale-95 transition-transform">
+                Mulai Main
+              </button>
+              <span class="text-[11px] text-gray-500 mt-4">Tekan <kbd class="px-1.5 py-0.5 bg-white/10 rounded text-gray-300">Space</kbd> untuk mulai / pause</span>
+            </div>
+          </div>
+
+          <!-- Controls Hint (Desktop) -->
+          <div class="hidden md:flex items-center gap-6 mt-5 text-xs text-gray-400">
+            <span class="flex items-center gap-2"><kbd class="px-2 py-1 bg-white/5 border border-white/10 rounded-md text-gray-200 font-bold">W A S D</kbd> atau <kbd class="px-2 py-1 bg-white/5 border border-white/10 rounded-md text-gray-200 font-bold">↑ ↓ ← →</kbd> Gerak</span>
+            <span class="flex items-center gap-2"><kbd class="px-2 py-1 bg-white/5 border border-white/10 rounded-md text-gray-200 font-bold">Space</kbd> Pause / Lanjut</span>
+          </div>
+
+          <!-- Touch D-Pad (Mobile) -->
+          <div class="grid grid-cols-3 gap-2.5 mt-6 md:hidden w-48 select-none">
+            <div></div>
+            <button data-dir="UP" class="dpad-btn h-14 rounded-2xl bg-white/5 active:bg-primary/30 border border-white/10 flex items-center justify-center text-white">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            </button>
+            <div></div>
+            <button data-dir="LEFT" class="dpad-btn h-14 rounded-2xl bg-white/5 active:bg-primary/30 border border-white/10 flex items-center justify-center text-white">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button data-dir="DOWN" class="dpad-btn h-14 rounded-2xl bg-white/5 active:bg-primary/30 border border-white/10 flex items-center justify-center text-white">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <button data-dir="RIGHT" class="dpad-btn h-14 rounded-2xl bg-white/5 active:bg-primary/30 border border-white/10 flex items-center justify-center text-white">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // ===== MOBILE MENU LOGIC =====
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const dropdown = document.getElementById('mobile-dropdown');
+      if (menuBtn && dropdown) {
+        menuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (dropdown.classList.contains('hidden')) {
+            dropdown.classList.remove('hidden');
+            setTimeout(() => { dropdown.classList.replace('opacity-0', 'opacity-100'); dropdown.classList.replace('scale-95', 'scale-100'); }, 10);
+          } else { hideMenu(); }
+        });
+        document.addEventListener('click', hideMenu);
+        function hideMenu() {
+          dropdown.classList.replace('opacity-100', 'opacity-0');
+          dropdown.classList.replace('scale-100', 'scale-95');
+          setTimeout(() => dropdown.classList.add('hidden'), 300);
+        }
+      }
+
+      // ===== NEON SNAKE ENGINE =====
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const scoreEl = document.getElementById('score-val');
+      const highScoreEl = document.getElementById('highscore-val');
+      const statusEl = document.getElementById('status-val');
+      const overlay = document.getElementById('game-overlay');
+      const overlayBadge = document.getElementById('overlay-badge');
+      const overlayTitle = document.getElementById('overlay-title');
+      const overlaySubtitle = document.getElementById('overlay-subtitle');
+      const startBtn = document.getElementById('start-btn');
+      const pauseBtn = document.getElementById('pause-btn');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+
+      const GRID_COUNT = 22;
+      const TILE = canvas.width / GRID_COUNT;
+
+      let snake = [];
+      let food = { x: 15, y: 11 };
+      let particles = [];
+      let dir = { x: 1, y: 0 };
+      let inputQueue = [];
+      let score = 0;
+      let highScore = Number(localStorage.getItem('neonSnakeHighScore') || 0);
+      let baseSpeed = 105;
+      let currentSpeed = 105;
+      let state = 'IDLE'; // IDLE | RUNNING | PAUSED | GAMEOVER
+      let lastTick = 0;
+      let foodPulse = 0;
+
+      highScoreEl.textContent = highScore;
+
+      function spawnFood() {
+        let valid = false;
+        let pos;
+        while (!valid) {
+          pos = {
+            x: Math.floor(Math.random() * GRID_COUNT),
+            y: Math.floor(Math.random() * GRID_COUNT)
+          };
+          valid = !snake.some(seg => seg.x === pos.x && seg.y === pos.y);
+        }
+        food = pos;
+      }
+
+      function spawnParticles(gx, gy) {
+        const cx = gx * TILE + TILE / 2;
+        const cy = gy * TILE + TILE / 2;
+        for (let i = 0; i < 14; i++) {
+          const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+          const speed = 1.5 + Math.random() * 3;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            color: i % 2 === 0 ? '#06b6d4' : '#10b981'
+          });
+        }
+      }
+
+      function resetGame() {
+        snake = [
+          { x: 10, y: 11 },
+          { x: 9, y: 11 },
+          { x: 8, y: 11 }
+        ];
+        dir = { x: 1, y: 0 };
+        inputQueue = [];
+        particles = [];
+        score = 0;
+        currentSpeed = baseSpeed;
+        scoreEl.textContent = score;
+        spawnFood();
+      }
+
+      function startGame() {
+        resetGame();
+        state = 'RUNNING';
+        statusEl.textContent = 'Main';
+        statusEl.className = 'text-sm font-bold text-primary mt-1';
+        pauseBtn.disabled = false;
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        lastTick = performance.now();
+      }
+
+      function togglePause() {
+        if (state === 'RUNNING') {
+          state = 'PAUSED';
+          statusEl.textContent = 'Pause';
+          statusEl.className = 'text-sm font-bold text-yellow-400 mt-1';
+          overlayBadge.textContent = 'Paused';
+          overlayTitle.textContent = 'ISTIRAHAT DULU';
+          overlaySubtitle.textContent = 'Tekan tombol di bawah atau Spasi buat lanjut main.';
+          startBtn.textContent = 'Lanjutkan';
+          overlay.classList.remove('opacity-0', 'pointer-events-none');
+        } else if (state === 'PAUSED') {
+          state = 'RUNNING';
+          statusEl.textContent = 'Main';
+          statusEl.className = 'text-sm font-bold text-primary mt-1';
+          overlay.classList.add('opacity-0', 'pointer-events-none');
+          lastTick = performance.now();
+        }
+      }
+
+      function gameOver() {
+        state = 'GAMEOVER';
+        statusEl.textContent = 'Game Over';
+        statusEl.className = 'text-sm font-bold text-rose-400 mt-1';
+        pauseBtn.disabled = true;
+
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem('neonSnakeHighScore', highScore);
+          highScoreEl.textContent = highScore;
+          overlayBadge.textContent = 'New High Score!';
+        } else {
+          overlayBadge.textContent = 'Game Over';
+        }
+
+        overlayTitle.textContent = `SKOR: ${score}`;
+        overlaySubtitle.textContent = `Rekor tertinggi kamu saat ini ${highScore}. Gas coba pecahin lagi!`;
+        startBtn.textContent = 'Main Lagi';
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      function queueDirection(nx, ny) {
+        const ref = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : dir;
+        if (nx === -ref.x && ny === -ref.y) return; // Cegah putar balik 180 derajat
+        if (nx === ref.x && ny === ref.y) return;
+        if (inputQueue.length < 2) {
+          inputQueue.push({ x: nx, y: ny });
+        }
+      }
+
+      function update() {
+        if (inputQueue.length > 0) {
+          dir = inputQueue.shift();
+        }
+
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+        // Tabrak dinding
+        if (head.x < 0 || head.x >= GRID_COUNT || head.y < 0 || head.y >= GRID_COUNT) {
+          gameOver();
+          return;
+        }
+
+        // Tabrak badan sendiri
+        if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+          gameOver();
+          return;
+        }
+
+        snake.unshift(head);
+
+        // Makan food
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          scoreEl.textContent = score;
+          if (score > highScore) {
+            highScore = score;
+            highScoreEl.textContent = highScore;
+            localStorage.setItem('neonSnakeHighScore', highScore);
+          }
+          spawnParticles(food.x, food.y);
+          spawnFood();
+          // Sedikit makin cepat tiap makan biar menantang
+          currentSpeed = Math.max(52, baseSpeed - Math.floor(score / 40) * 4);
+        } else {
+          snake.pop();
+        }
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fill();
+      }
+
+      function render(time) {
+        // Background + grid tipis
+        ctx.fillStyle = '#070a09';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < GRID_COUNT; i++) {
+          const p = i * TILE;
+          ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, canvas.height); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(canvas.width, p); ctx.stroke();
+        }
+
+        // Gambar food (pulsing neon orb)
+        foodPulse = Math.sin(time / 180) * 2.2;
+        const fx = food.x * TILE + TILE / 2;
+        const fy = food.y * TILE + TILE / 2;
+        ctx.save();
+        ctx.shadowColor = '#06b6d4';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#06b6d4';
+        ctx.beginPath();
+        ctx.arc(fx, fy, (TILE * 0.34) + foodPulse * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#e0faff';
+        ctx.beginPath();
+        ctx.arc(fx, fy, TILE * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Gambar snake (gradasi emerald -> cyan)
+        snake.forEach((seg, idx) => {
+          const ratio = idx / Math.max(1, snake.length - 1);
+          const x = seg.x * TILE + 1.5;
+          const y = seg.y * TILE + 1.5;
+          const size = TILE - 3;
+
+          ctx.save();
+          if (idx === 0) {
+            ctx.shadowColor = '#10b981';
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = '#34d399';
+            drawRoundedRect(x, y, size, size, 6);
+
+            // Mata kecil di kepala ular
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#050505';
+            const eyeSize = 2.6;
+            const cx = seg.x * TILE + TILE / 2;
+            const cy = seg.y * TILE + TILE / 2;
+            if (dir.x !== 0) {
+              ctx.beginPath(); ctx.arc(cx + dir.x * 3, cy - 3.5, eyeSize, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(cx + dir.x * 3, cy + 3.5, eyeSize, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.beginPath(); ctx.arc(cx - 3.5, cy + dir.y * 3, eyeSize, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(cx + 3.5, cy + dir.y * 3, eyeSize, 0, Math.PI * 2); ctx.fill();
+            }
+          } else {
+            const g = Math.round(185 + (182 - 185) * ratio);
+            const b = Math.round(129 + (212 - 129) * ratio);
+            const alpha = Math.max(0.45, 1 - ratio * 0.45);
+            ctx.fillStyle = `rgba(16, ${g}, ${b}, ${alpha})`;
+            ctx.shadowColor = 'rgba(16, 185, 129, 0.35)';
+            ctx.shadowBlur = 8;
+            drawRoundedRect(x + 0.5, y + 0.5, size - 1, size - 1, 5);
+          }
+          ctx.restore();
+        });
+
+        // Gambar partikel ledakan neon
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.04;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function loop(time) {
+        if (state === 'RUNNING' && time - lastTick >= currentSpeed) {
+          update();
+          lastTick = time;
+        }
+        render(time);
+        requestAnimationFrame(loop);
+      }
+
+      // ===== CONTROLS =====
+      startBtn.addEventListener('click', () => {
+        if (state === 'PAUSED') togglePause();
+        else startGame();
+      });
+
+      pauseBtn.addEventListener('click', togglePause);
+
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          speedBtns.forEach(b => {
+            b.classList.remove('bg-white', 'text-black', 'shadow');
+            b.classList.add('text-gray-400', 'hover:text-white');
+          });
+          btn.classList.add('bg-white', 'text-black', 'shadow');
+          btn.classList.remove('text-gray-400', 'hover:text-white');
+          baseSpeed = Number(btn.dataset.speed);
+          if (state === 'RUNNING') currentSpeed = baseSpeed;
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+        if (e.code === 'Space') {
+          if (state === 'IDLE' || state === 'GAMEOVER') startGame();
+          else togglePause();
+          return;
+        }
+        if (state !== 'RUNNING') return;
+
+        switch (e.key) {
+          case 'ArrowUp': case 'w': case 'W': queueDirection(0, -1); break;
+          case 'ArrowDown': case 's': case 'S': queueDirection(0, 1); break;
+          case 'ArrowLeft': case 'a': case 'A': queueDirection(-1, 0); break;
+          case 'ArrowRight': case 'd': case 'D': queueDirection(1, 0); break;
+        }
+      });
+
+      // D-Pad Mobile
+      document.querySelectorAll('.dpad-btn').forEach(btn => {
+        const trigger = (e) => {
+          e.preventDefault();
+          if (state !== 'RUNNING') return;
+          const d = btn.dataset.dir;
+          if (d === 'UP') queueDirection(0, -1);
+          if (d === 'DOWN') queueDirection(0, 1);
+          if (d === 'LEFT') queueDirection(-1, 0);
+          if (d === 'RIGHT') queueDirection(1, 0);
+        };
+        btn.addEventListener('touchstart', trigger, { passive: false });
+        btn.addEventListener('mousedown', trigger);
+      });
+
+      // Swipe di Canvas (Mobile)
+      let touchStartX = 0, touchStartY = 0;
+      canvas.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (state !== 'RUNNING') return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          queueDirection(dx > 0 ? 1 : -1, 0);
+        } else {
+          queueDirection(0, dy > 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      // Init tampilan awal
+      resetGame();
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
